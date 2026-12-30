@@ -2,8 +2,6 @@
 
 **A modern real estate platform to buy and rent properties.** Visitors land straight on live listings, search and filter them, save favourites, send enquiries and book visits. Administrators review listings, manage users, answer enquiries and audit every action from a dedicated admin panel.
 
-> Based on the open-source [BuildEstate](https://github.com/AAYUSH412/Real-Estate-Website) project (MIT). Elite Properties has a new blue-and-white design, a compact listings-first homepage, and a rewritten **Java Spring Boot + MySQL** backend.
-
 ## Overview
 
 | | |
