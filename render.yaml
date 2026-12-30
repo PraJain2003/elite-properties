@@ -1,0 +1,39 @@
+# Render Blueprint: creates the Java API as a Docker web service.
+# MySQL is NOT created here: Render has no managed MySQL. Use a managed MySQL provider
+# (for example Aiven, TiDB Cloud, PlanetScale, or Railway) and paste its JDBC details below.
+services:
+  - type: web
+    name: elite-properties-api
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    plan: free
+    autoDeploy: true
+    envVars:
+      - key: DB_URL            # jdbc:mysql://HOST:PORT/DBNAME?sslMode=REQUIRED&serverTimezone=UTC
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: CORS_ORIGINS      # e.g. https://elite-properties.vercel.app,https://elite-properties-admin.vercel.app
+        sync: false
+      - key: WEBSITE_URL       # e.g. https://elite-properties.vercel.app
+        sync: false
+      - key: PUBLIC_API_URL    # e.g. https://elite-properties-api.onrender.com
+        sync: false
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: COOKIE_SAMESITE
+        value: None
+      - key: DDL_AUTO
+        value: update
+      - key: SEED_DEMO_DATA
+        value: "true"          # set to false after the first deploy if you do not want sample listings

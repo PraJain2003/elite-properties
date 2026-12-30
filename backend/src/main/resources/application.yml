@@ -1,0 +1,38 @@
+server:
+  port: ${PORT:4000}
+  forward-headers-strategy: framework
+spring:
+  application:
+    name: elite-properties-api
+  datasource:
+    url: ${DB_URL:jdbc:mysql://127.0.0.1:3306/elite_properties?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: ${DDL_AUTO:update}
+    open-in-view: false
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 25MB
+management:
+  endpoints.web.exposure.include: health
+app:
+  jwt:
+    secret: ${JWT_SECRET:}
+    access-minutes: ${JWT_ACCESS_MINUTES:15}
+    refresh-days: ${JWT_REFRESH_DAYS:7}
+  # Comma-separated browser origins allowed to call the API (website and admin).
+  cors-origins: ${CORS_ORIGINS:http://localhost:5173,http://localhost:5175}
+  website-url: ${WEBSITE_URL:http://localhost:5173}
+  public-url: ${PUBLIC_API_URL:http://localhost:4000}
+  cookie:
+    secure: ${COOKIE_SECURE:false}
+    same-site: ${COOKIE_SAMESITE:Lax}
+  admin:
+    email: ${ADMIN_EMAIL:admin@example.com}
+    password: ${ADMIN_PASSWORD:}
+  seed-demo-data: ${SEED_DEMO_DATA:false}

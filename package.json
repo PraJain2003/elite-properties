@@ -1,0 +1,10 @@
+{
+  "name": "elite-properties",
+  "private": true,
+  "description": "Elite Properties: React website + React admin (Vite) and a Spring Boot API in backend/. Run the API with Maven, see README.md.",
+  "scripts": {
+    "install:clients": "npm --prefix frontend ci && npm --prefix admin ci",
+    "test": "npm --prefix frontend test && npm --prefix admin test",
+    "build": "npm --prefix frontend run build && npm --prefix admin run build"
+  }
+}
