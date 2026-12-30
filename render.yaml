@@ -1,6 +1,6 @@
 # Render Blueprint: creates the Java API as a Docker web service.
 # MySQL is NOT created here: Render has no managed MySQL. Use a managed MySQL provider
-# (for example Aiven, TiDB Cloud, PlanetScale, or Railway) and paste its JDBC details below.
+# (free option: TiDB Cloud Starter) and paste its JDBC details below.
 services:
   - type: web
     name: elite-properties-api

@@ -37,7 +37,7 @@ Deploy in this order, because each step needs a URL from the one before.
 
 ## Steps
 
-1. **MySQL.** Create a managed MySQL 8 database (Aiven, TiDB Cloud, Railway, or any provider; Render itself has no MySQL). Note host, port, database name, user and password. Build the JDBC URL as shown above.
+1. **MySQL (free: TiDB Cloud Starter).** Sign up at tidbcloud.com (no credit card), create a **Starter** instance, click **Connect**, choose *General*/*Java*, and create a password. Note host, port (4000), user and password. Create a database named `elite_properties` (SQL editor: `CREATE DATABASE elite_properties;`). JDBC URL: `jdbc:mysql://HOST:4000/elite_properties?sslMode=VERIFY_IDENTITY&serverTimezone=UTC`. Any other managed MySQL works the same way. Aiven's free MySQL plan has been retired, and Render has no MySQL.
 2. **API on Render.** New, Blueprint, pick this repository (`render.yaml` is at the root). Fill the variables marked `sync: false`. For `CORS_ORIGINS`, `WEBSITE_URL` and `PUBLIC_API_URL`, enter the URLs you expect (you can edit them after step 3). Wait for the first deploy, then open `https://<api>/api/health`; it should return `{"success":true,"status":"ok"}`. The first start creates all tables and the admin account.
 3. **Website on Vercel.** New project, import the repository, root directory `frontend`, framework Vite, set `VITE_API_BASE_URL`. `frontend/vercel.json` already configures SPA routing.
 4. **Admin on Vercel.** New project, same repository, root directory `admin`, set `VITE_API_URL`.
@@ -47,7 +47,8 @@ Deploy in this order, because each step needs a URL from the one before.
 ## Notes
 
 - **Cookies.** Sign-in sessions use an httpOnly refresh cookie. With the website and API on different domains the cookie is third-party. Chrome and Firefox accept it with `SameSite=None; Secure`; Safari may block it, so those users must sign in again after the 15-minute access token expires. Putting the API on a subdomain of your own domain (for example `api.yourdomain.com` beside `www.yourdomain.com`) avoids this.
-- **Render free plan** sleeps after 15 minutes idle; the first request then takes about 30 to 60 seconds.
+- **Render free plan** sleeps after 15 minutes idle; the first request then takes about a minute. It has 512 MB RAM, which is tight for Spring Boot; if the service restarts or runs out of memory, use the Starter plan.
+- **TiDB Cloud Starter** pauses compute when idle and has a monthly free quota (5 GiB storage); this is plenty for a demo.
 - **Photos** uploaded in the admin or member form are stored in MySQL (`property_image_data`), so they survive redeploys. Keep photos under 5 MB each, 4 per listing.
 - **Password reset emails** are not sent (no mail provider is configured). The reset link is written to the API log. Connect an email provider before relying on this in production.
 - Never commit `.env.local` files. They are git-ignored.
