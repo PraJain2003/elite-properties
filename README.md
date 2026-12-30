@@ -1,73 +1,104 @@
 # ELITE PROPERTIES
 
-A real estate platform to buy and rent properties.
+**A modern real estate platform to buy and rent properties.** Visitors land straight on live listings, search and filter them, save favourites, send enquiries and book visits. Administrators review listings, manage users, answer enquiries and audit every action from a dedicated admin panel.
 
-| Part | Folder | Stack |
-| --- | --- | --- |
-| Website | `frontend/` | React 18, Vite, TypeScript, Tailwind |
-| Admin panel | `admin/` | React 19, Vite, TypeScript, Tailwind |
-| API | `backend/` | Java 17, Spring Boot 3, Spring Security + JWT, Spring Data JPA / Hibernate |
-| Database | MySQL 8 | tables are created by Hibernate on first start |
+> Based on the open-source [BuildEstate](https://github.com/AAYUSH412/Real-Estate-Website) project (MIT). Elite Properties has a new blue-and-white design, a compact listings-first homepage, and a rewritten **Java Spring Boot + MySQL** backend.
 
-## Run it locally
+## Overview
 
-You need Java 17+, Maven 3.9+, Node 22+ and a MySQL 8 server.
+| | |
+| --- | --- |
+| **Website** `frontend/` | React 18, TypeScript, Vite, Tailwind CSS |
+| **Admin panel** `admin/` | React 19, TypeScript, Vite, Tailwind CSS, TanStack Query |
+| **API** `backend/` | Java 17, Spring Boot 3, Spring Security (JWT), Spring Data JPA / Hibernate |
+| **Database** | MySQL 8 |
+| **Hosting plan** | Vercel (website, admin), Render (API), managed MySQL |
+
+## Features
+
+**For visitors and members**
+- Homepage with a compact search bar and the property grid straight away (no hero banner)
+- Search by city or area, Buy or Rent, property type, minimum and maximum budget, bedrooms and bathrooms
+- Sort by newest, price low to high, or price high to low
+- Property details with photo gallery, description, amenities, and map link
+- **Contact the agent** enquiry form and **Request a visit** booking (one-hour slots, no double booking)
+- Register, sign in, sign out, edit profile, change password, reset password
+- Dashboard: appointments, saved properties, enquiries and settings
+- Save properties with the heart button
+- Submit your own listing (photos included). It goes live after admin approval.
+
+**For administrators**
+- Dashboard statistics and a 7-day requests chart
+- Add, edit and archive listings, with photo upload
+- Approve or reject member submissions, one by one or in bulk
+- Manage users: suspend, ban, unban and delete, with a reason
+- Manage appointments (confirm, complete, cancel, add a meeting link) and enquiries
+- **Activity logs**: who did what and when, with filters and CSV export
+
+## Quick start
+
+You need Java 17+, Maven 3.9+, Node 22+ and MySQL 8. Full instructions: [docs/SETUP.md](docs/SETUP.md).
 
 ```bash
-# 1. API (port 4000)
+# API on http://localhost:4000
 cd backend
-cp .env.example .env.local        # then fill JWT_SECRET (openssl rand -hex 32), ADMIN_PASSWORD, and DB_* if needed
+cp .env.example .env.local     # set JWT_SECRET (openssl rand -hex 32) and ADMIN_PASSWORD
 set -a; source .env.local; set +a
-mvn spring-boot:run               # first start creates the tables, the admin account and sample listings
+mvn spring-boot:run
 
-# 2. Website (port 5173)
-cd ../frontend && cp .env.example .env.local && npm ci && npm run dev
+# Website on http://localhost:5173
+cd frontend && cp .env.example .env.local && npm ci && npm run dev
 
-# 3. Admin (port 5175)
-cd ../admin && cp .env.example .env.local && npm ci && npm run dev
+# Admin on http://localhost:5175
+cd admin && cp .env.example .env.local && npm ci && npm run dev
 ```
 
-Sample accounts (when `SEED_DEMO_DATA=true`): user `demo@example.com` / `Demo12345!`; admin = `ADMIN_EMAIL` / `ADMIN_PASSWORD` from `backend/.env.local`.
+On first start the API creates all tables, the admin account, and (when `SEED_DEMO_DATA=true`) seven sample listings and a demo user `demo@example.com` / `Demo12345!`.
+
+## Configuration
+
+| Variable | Where | Meaning |
+| --- | --- | --- |
+| `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | API | MySQL connection |
+| `JWT_SECRET` | API | signs access tokens (32+ characters) |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | API | first admin account |
+| `CORS_ORIGINS` | API | allowed website and admin origins |
+| `WEBSITE_URL`, `PUBLIC_API_URL` | API | used for links and photo URLs |
+| `COOKIE_SECURE`, `COOKIE_SAMESITE` | API | `true` and `None` when deployed on separate domains |
+| `SEED_DEMO_DATA` | API | sample listings on an empty database |
+| `VITE_API_BASE_URL` | website | API address |
+| `VITE_API_URL` | admin | API address (blank locally) |
+
+Examples with every option are in `backend/.env.example`, `frontend/.env.example` and `admin/.env.example`.
+
+## Project layout
+
+```
+backend/    Spring Boot API (controller, service, repository, entity, dto, security, config, exception)
+frontend/   public website
+admin/      admin panel
+shared/     small shared TypeScript contracts used by both React apps
+docs/       setup, architecture, API reference, deployment, troubleshooting
+render.yaml deployment blueprint for the API
+```
 
 ## Tests and builds
 
 ```bash
-cd backend  && mvn verify                 # API integration tests (in-memory H2, MySQL mode)
+cd backend  && mvn verify                     # 9 API integration tests (H2 in MySQL mode)
 cd frontend && npm test && npm run build
 cd admin    && npm test && npm run build
 ```
 
-## Architecture (backend)
+## Documentation
 
-```
-com.eliteproperties
-  controller/   REST endpoints (Auth, Product, MemberProperty, Appointment, Form, Favourite, Admin, Image)
-  service/      business rules (Auth, Property, Appointment, Enquiry, Admin, ActivityLog, Favourite)
-  repository/   Spring Data JPA repositories
-  entity/       JPA entities -> MySQL tables
-  dto/          response and request shapes
-  security/     JWT service, auth filter, cookies, account policy
-  config/       SecurityConfig (roles, CORS), DataInitializer (admin + demo data)
-  exception/    one JSON error format for every failure
-```
+- [Setup guide](docs/SETUP.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [API reference](docs/API.md)
+- [Deployment](docs/DEPLOYMENT.md)
+- [Troubleshooting](docs/TROUBLESHOOTING.md)
+- [Security](SECURITY.md)
 
-Tables: `users`, `properties`, `property_amenities`, `property_images`, `property_image_data`, `enquiries`, `appointments`, `favourites`, `activity_logs`, `refresh_tokens`, `password_reset_tokens`.
+## License
 
-## Main API endpoints
-
-| Area | Endpoint |
-| --- | --- |
-| Public | `GET /api/products/list` (filters: `location, type, availability=buy\|rent, minPrice, maxPrice, bedrooms, bathrooms, amenities, sort=newest\|price-low\|price-high\|beds, page, limit`), `GET /api/products/single/{id}`, `POST /api/forms/submit`, `POST /api/appointments/schedule` |
-| Account | `POST /api/users/register`, `/login`, `/refresh`, `/logout`, `/forgot`, `/reset/{token}`; `GET/PUT /api/users/me` |
-| Member | `/api/user/properties` (submit and edit own listings), `/api/appointments/user`, `PUT /api/appointments/cancel/{id}`, `/api/favourites`, `GET /api/forms/mine` |
-| Admin (ADMIN role) | `POST /api/users/admin`; `/api/admin/stats/overview`, `/properties`, `/properties/{id}/approve\|reject`, `/users`, `/appointments`, `/leads`, `/activity-logs`, `/activity-logs/export`; `POST /api/products/add\|update\|remove` |
-
-Every error looks like `{ "success": false, "message": "...", "code": "...", "fields": { ... } }`.
-
-## Activity logs
-
-Every important action is recorded in `activity_logs` (who, what, which record, when, IP): sign-up, sign-in, failed admin sign-in, listing created, edited, approved, rejected, archived, enquiry sent, visit requested, confirmed or cancelled, and user suspend, ban, unban and delete. Admins browse and filter them under **Administration, Activity logs** and can download a CSV.
-
-## Deployment
-
-See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+MIT. See [LICENSE](LICENSE). Original work by Aayush Vaghela; Elite Properties changes by Pranjal Jain.

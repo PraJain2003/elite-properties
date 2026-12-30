@@ -1,27 +1,25 @@
 # Security Policy
 
-## Supported Versions
+## Reporting a vulnerability
 
-| Version | Supported |
-|---|---|
-| Latest (main branch) | ✅ |
-| Older commits | ❌ |
+Please do not open a public issue for security problems. Use GitHub's **Report a vulnerability** option (Security tab of this repository), or contact the maintainer, Pranjal Jain, through the email on the GitHub profile `PraJain2003`.
 
-## Reporting a Vulnerability
+Include what you found, steps to reproduce it, and the impact. Expect a first reply within 5 working days.
 
-We take the security of BuildEstate seriously. If you believe you've found a security vulnerability, please follow these steps:
+## What the project does for security
 
-1. **Do not disclose the vulnerability publicly**
-2. **Email the details to aayushvaghela12@gmail.com**
-   - Include a description of the vulnerability
-   - Steps to reproduce the issue
-   - Potential impact
-   - Suggestions for remediation if available
+- Passwords are hashed with BCrypt (cost 12). They are never logged or returned by the API.
+- Sign-in uses a 15-minute JWT access token plus a rotating refresh token in an httpOnly cookie. Only a SHA-256 hash of the refresh token is stored.
+- Roles (`USER`, `ADMIN`) are checked on the server for every protected route. Suspended and banned accounts are blocked on each request.
+- Repeated failed sign-ins are limited (10 per 15 minutes per email and IP).
+- CORS only allows the origins listed in `CORS_ORIGINS`.
+- Uploaded photos are accepted only when their first bytes match JPEG, PNG or WebP. Maximum 5 MB each, 4 per listing.
+- Database access uses Spring Data JPA with bound parameters, so search text cannot inject SQL.
+- Secrets live in environment variables. `.env.local` files are git-ignored.
 
-## What to expect
-- We will acknowledge receipt of your report within 48 hours
-- We will provide an initial assessment of the report within 5 business days
-- We will keep you informed about our progress in addressing the issue
-- After the issue is resolved, we may publicly acknowledge your responsible disclosure
+## Before you go live
 
-Thank you for helping keep BuildEstate and our users safe!
+1. Set a strong, unique `JWT_SECRET` and `ADMIN_PASSWORD` on the host.
+2. Set `COOKIE_SECURE=true`.
+3. Set `SEED_DEMO_DATA=false` if you do not want the sample listings and the demo user.
+4. Keep `CORS_ORIGINS` to your own website and admin URLs only.
