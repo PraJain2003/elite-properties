@@ -21,6 +21,8 @@ export default defineConfig(({ mode }) => {
         },
       },
     },
+    // `npm start` serves the built files on hosts such as Railway, which use their own domain names.
+    preview: { allowedHosts: true },
     test: {
       environment: "jsdom",
       include: ["tests/**/*.test.{ts,tsx}"],
