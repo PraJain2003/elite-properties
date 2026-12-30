@@ -52,3 +52,17 @@ Deploy in this order, because each step needs a URL from the one before.
 - **Photos** uploaded in the admin or member form are stored in MySQL (`property_image_data`), so they survive redeploys. Keep photos under 5 MB each, 4 per listing.
 - **Password reset emails** are not sent (no mail provider is configured). The reset link is written to the API log. Connect an email provider before relying on this in production.
 - Never commit `.env.local` files. They are git-ignored.
+
+## Railway
+
+The project also runs on Railway (one project, three services from the same repository).
+
+| Service | Root Directory | Build | Variables |
+| --- | --- | --- | --- |
+| API | `/backend` | Dockerfile (`backend/Dockerfile`) | the API variables above. Railway sets `PORT`. |
+| Website | `/` | as it is set up now | `VITE_API_BASE_URL` = API URL |
+| Admin | `/` (repo root, so `shared/` is included) | variable `RAILWAY_DOCKERFILE_PATH=admin/Dockerfile` | `VITE_API_URL` = API URL |
+
+Generate a public domain for each service (Settings, Networking). Then put the website and admin URLs in the API's `CORS_ORIGINS`.
+
+**Keep the API and the database in the same region.** Every database query is a network round trip, so an API in the US with a database in Singapore adds about a quarter of a second per query.

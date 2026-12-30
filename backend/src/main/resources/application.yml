@@ -8,12 +8,20 @@ spring:
     url: ${DB_URL:jdbc:mysql://127.0.0.1:3306/elite_properties?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
     username: ${DB_USERNAME:root}
     password: ${DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:5}
+      minimum-idle: 1
+      # Keep a warm connection so the first request after a quiet period does not pay for a new TLS handshake.
+      keepalive-time: 120000
   jpa:
     hibernate:
       ddl-auto: ${DDL_AUTO:update}
     open-in-view: false
     properties:
       hibernate.jdbc.time_zone: UTC
+      # Load photos and amenities for a whole page in one query each, not one query per listing.
+      # This matters most when the database is far from the API (every query is a network round trip).
+      hibernate.default_batch_fetch_size: 50
   servlet:
     multipart:
       max-file-size: 5MB
